@@ -148,6 +148,7 @@ export default function LivePage() {
   const roiVal = totals.spend > 0 ? ((totals.revenue - totals.spend) / totals.spend) * 100 : null;
   const ctrVal = totals.impressions > 0 ? (totals.clicks / totals.impressions) * 100 : null;
   const cpcVal = totals.clicks > 0 ? totals.spend / totals.clicks : null;
+  const profitVal = totals.revenue - totals.spend;
 
   const diagSummary = useMemo(() => summarizeDiagnoses(allAdsetRows.map(r => ({
     status: r.status, spend: r.spend ?? 0, ctr: r.ctr, cpe: calcCpe(r.spend, r.events), events: r.events,
@@ -157,13 +158,13 @@ export default function LivePage() {
 
   const kpis: KpiData[] = [
     { key: 'spend',   label: 'Spend',   value: fmt.usd(totals.spend),        delta: null, lowerIsBetter: true },
-    { key: 'events',  label: 'Events',  value: fmt.int(totals.events),       delta: null },
     { key: 'revenue', label: 'Revenue', value: fmt.usd(totals.revenue),      delta: null },
-    { key: 'cpe',     label: 'CPE',     value: fmt.usd(cpeVal),              delta: null, lowerIsBetter: true, tone: cpeTone(cpeVal) },
+    { key: 'profit',  label: 'Profit',  value: `${profitVal < 0 ? '-' : ''}${fmt.usd(Math.abs(profitVal))}`, delta: null, tone: profitVal > 0 ? 'pos' : profitVal < 0 ? 'neg' : 'dim' },
     { key: 'roi',     label: 'ROI',     value: fmt.signedPct(roiVal),        delta: null, tone: roiTone(roiVal) },
+    { key: 'events',  label: 'Events',  value: fmt.int(totals.events),       delta: null },
+    { key: 'cpe',     label: 'CPE',     value: fmt.usd(cpeVal),              delta: null, lowerIsBetter: true, tone: cpeTone(cpeVal) },
     { key: 'ctr',     label: 'CTR',     value: fmt.pct(ctrVal),              delta: null },
     { key: 'cpc',     label: 'CPC',     value: fmt.usd(cpcVal),              delta: null, lowerIsBetter: true },
-    { key: 'adsets',  label: 'Adsets',  value: String(allAdsetRows.length),  delta: null },
   ];
 
   const saveSnapshot = async () => {
